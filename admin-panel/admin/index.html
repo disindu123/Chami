@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Panel · Chamindu Jayakody</title>
+  <link rel="icon" href="data:,">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <div class="noise"></div>
+
+  <!-- ============================== LOGIN ============================== -->
+  <section id="loginView" class="login-view" hidden>
+    <div class="login-orb login-orb-one"></div>
+    <div class="login-orb login-orb-two"></div>
+
+    <div class="login-card">
+      <div class="login-logo">
+        <span>CJ</span>
+        <strong>Chaminduj<i>.</i></strong>
+      </div>
+
+      <p class="eyebrow">Admin Panel</p>
+      <h1>Message<br><span class="stroke">inbox.</span></h1>
+      <p class="login-sub">Sign in to manage contact submissions from your portfolio.</p>
+
+      <form id="loginForm" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="username">
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+        </label>
+
+        <p id="loginError" class="login-error" hidden></p>
+
+        <button type="submit" id="loginBtn" class="btn btn-dark btn-block">Sign in</button>
+      </form>
+
+      <p class="login-note">Only the site owner can access this panel.</p>
+    </div>
+  </section>
+
+  <!-- ============================== APP ============================== -->
+  <div id="appView" class="app" hidden>
+
+    <aside class="sidebar">
+      <div class="side-logo">
+        <span>CJ</span>
+        <strong>Chaminduj<i>.</i></strong>
+      </div>
+
+      <nav class="side-nav">
+        <button class="side-link active" id="navInbox" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Inbox
+        </button>
+        <a class="side-link" href="/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/>
+            <path d="M4 12h16M12 4c2.5 2.5 2.5 13 0 16M12 4c-2.5 2.5-2.5 13 0 16" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          View site
+        </a>
+      </nav>
+
+      <div class="side-foot">
+        <div class="admin-chip" id="adminChip">admin</div>
+        <button class="btn btn-ghost btn-block" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2>Inbox</h2>
+          <p class="topbar-sub" id="lastRefresh">Messages from your portfolio contact form</p>
+        </div>
+        <button class="btn btn-ghost" id="refreshBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Refresh
+        </button>
+      </header>
+
+      <section class="stats">
+        <div class="stat-card">
+          <span class="stat-label">Total messages</span>
+          <strong id="statTotal">0</strong>
+        </div>
+        <div class="stat-card stat-accent">
+          <span class="stat-label">Unread</span>
+          <strong id="statUnread">0</strong>
+        </div>
+        <div class="stat-card stat-green">
+          <span class="stat-label">Replied</span>
+          <strong id="statReplied">0</strong>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Search by name or email…" autocomplete="off">
+        </div>
+
+        <div class="tabs" id="filterTabs">
+          <button class="tab active" data-status="all" type="button">All</button>
+          <button class="tab" data-status="unread" type="button">Unread<span class="tab-badge" id="badgeUnread"></span></button>
+          <button class="tab" data-status="read" type="button">Read</button>
+          <button class="tab" data-status="replied" type="button">Replied</button>
+        </div>
+      </section>
+
+      <section class="inbox" id="inbox">
+        <ul class="message-list" id="messageList"></ul>
+
+        <article class="detail-pane" id="detailPane">
+          <div class="detail-empty" id="detailEmpty">
+            <div class="detail-empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <strong>Select a message</strong>
+            <p>Choose a conversation from the list to read and reply.</p>
+          </div>
+          <div class="detail-content" id="detailContent" hidden></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================== REPLY MODAL ============================== -->
+  <div id="replyModal" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Reply through site</h3>
+        <button class="modal-close" data-close-modal type="button" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-to" id="replyModalTo">To: —</p>
+      <textarea id="replyTextarea" placeholder="Write your reply…"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-dark" id="sendReplyBtn" type="button">Send reply</button>
+      </div>
+      <p class="modal-note">The email is sent from your SMTP address and the original message is quoted below your reply. The message is marked as <b>replied</b> automatically.</p>
+    </div>
+  </div>
+
+  <!-- ============================== DELETE CONFIRM ============================== -->
+  <div id="confirmModal" class="modal-overlay" hidden>
+    <div class="modal modal-sm">
+      <h3>Delete message?</h3>
+      <p class="modal-text">This permanently removes the message from Firestore. This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="./admin.js"></script>
+</body>
+</html>
