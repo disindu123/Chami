@@ -78,3 +78,86 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
   });
 });
+
+/* ============================================================
+   CONTACT FORM → BACKEND API
+   ------------------------------------------------------------
+   Set API_URL to the deployed backend base URL:
+
+     ""                                    -> not connected yet
+     "http://localhost:5000"               -> local testing
+     "https://your-backend.up.railway.app" -> production
+
+   While API_URL is empty the form falls back to the visitor's
+   mail app, so nothing breaks before the backend is deployed.
+   Full setup guide: admin-panel/README.md
+============================================================ */
+const API_URL = "";
+
+const contactForm = document.querySelector(".contact-form-card form");
+
+if (contactForm) {
+  const sendButton = contactForm.querySelector(".send-button");
+  const sendLabel = sendButton?.querySelector("span");
+
+  const statusEl = document.createElement("p");
+  statusEl.setAttribute("role", "status");
+  statusEl.style.cssText = "margin-top:14px;font-size:13px;line-height:1.6;min-height:1em;";
+  contactForm.appendChild(statusEl);
+
+  const setStatus = (text, ok) => {
+    statusEl.textContent = text;
+    statusEl.style.color = ok ? "#16a34a" : "#dc2626";
+  };
+
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const data = {
+      name: contactForm.name.value.trim(),
+      email: contactForm.email.value.trim(),
+      message: contactForm.message.value.trim(),
+    };
+
+    if (!data.name || !data.email || !data.message) {
+      setStatus("Please fill in your name, email and message.", false);
+      return;
+    }
+
+    // Backend not connected yet -> graceful mailto fallback.
+    if (!API_URL) {
+      setStatus("Opening your mail app…", true);
+      window.location.href =
+        "mailto:your-email@example.com" +
+        `?subject=${encodeURIComponent(`Message from ${data.name}`)}` +
+        `&body=${encodeURIComponent(`${data.message}\n\nReply to: ${data.email}`)}`;
+      return;
+    }
+
+    sendButton?.setAttribute("disabled", "");
+    if (sendLabel) sendLabel.textContent = "Sending...";
+    setStatus("", true);
+
+    try {
+      const res = await fetch(`${API_URL}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(json.error || "Something went wrong. Please try again.");
+      }
+
+      setStatus("Thank you! Your message has been sent.", true);
+      contactForm.reset();
+    } catch (err) {
+      setStatus(err.message || "Network error — please try again.", false);
+    } finally {
+      sendButton?.removeAttribute("disabled");
+      if (sendLabel) sendLabel.textContent = "Send Message";
+    }
+  });
+}
