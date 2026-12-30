@@ -62,11 +62,24 @@ const allowedOrigins = String(process.env.FRONTEND_URL || '')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// The admin panel is served by this same server, so its own origin must
+// always be allowed (browsers send Origin on POST even for same-origin).
+const selfOrigins = [
+  `http://localhost:${PORT}`,
+  `http://127.0.0.1:${PORT}`,
+  process.env.RENDER_EXTERNAL_URL,
+].filter(Boolean);
+
 app.use(
   cors({
     origin(origin, callback) {
-      // No Origin header (curl, same-origin) or empty allow-list -> allow.
-      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      // No Origin header (curl, same-origin GET) or allow-listed origin -> allow.
+      if (
+        !origin ||
+        allowedOrigins.length === 0 ||
+        allowedOrigins.includes(origin) ||
+        selfOrigins.includes(origin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error(`Origin ${origin} is not allowed by CORS`));
